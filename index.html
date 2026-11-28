@@ -440,7 +440,7 @@ section.vin{animation:vin .3s ease both}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn" class="hide">تراجع</button></div>
 
 <script>
-const APP_VER='v13';
+const APP_VER='v14';
 const CATS=[["أكل","🍽️"],["بقالة","🛒"],["بنزين","⛽"],["مواصلات","🚕"],["فواتير","🧾"],["بيت","🏠"],["صحة","💊"],["ملابس","👕"],["ترفيه","🎉"],["تحويل لأهلي","👨‍👩‍👧"],["اتصالات","📱"],["أخرى","📦"]];
 const catIcon=c=>(CATS.find(x=>x[0]===c)||["","📦"])[1];
 const $=id=>document.getElementById(id);
@@ -461,7 +461,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 
 let settings={nameA:"حساب الراتب",nameB:"حساب المصاريف",openA:0,openB:0,nameC:"حساب المصاريف المصري",openC:0};
 let cfg={url:'',key:'',me:'',defAcc:'B',pinHash:'',bioId:'',theme:'auto',fs:'md',vib:'1',hideBal:false};
-let txs=[],pending=[],months={},lastSync='';
+let txs=[],pending=[],months={},lastSync='',_all=[],_reg=null,curTab='home',saving=false;
 let curMonth=mKey(today());
 let region='SA';try{region=localStorage.getItem('masarefy_region')||'SA'}catch(e){}
 const fmt=n=>fmtR(n,region);
@@ -495,6 +495,7 @@ function rebuild(){
   const map=new Map(txs.map(t=>[t.id,t]));
   pending.forEach(op=>{if(op.a==='upsert')map.set(op.tx.id,op.tx);else if(op.a==='delete')map.delete(op.id)});
   months={};map.forEach(t=>{const k=mKey(t.d);(months[k]=months[k]||[]).push(t)});
+  _all=[...map.values()];_reg=null;
 }
 
 /* ===== المزامنة ===== */
@@ -502,16 +503,19 @@ let syncing=false;
 function setStatus(){
   if(!cfg.url){$('status').textContent='📱 محفوظ على الموبايل بس — اربط الشيت من الإعدادات';return}
   if(pending.length)$('status').textContent='⏳ '+pending.length+' عملية مستنية ترفع'+(navigator.onLine?'':' (مفيش نت)');
-  else $('status').textContent='☁️ متزامن'+(lastSync?' · '+lastSync:'');
+  else $('status').textContent='☁️ متزامن'+(lastSync?' · '+lastSync:'')+' · دوس للتحديث';
 }
 async function api(body,key){
-  const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:key??cfg.key},body))});
-  const j=await r.json();if(!j.ok)throw new Error(j.err||'err');return j;
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
+  try{
+    const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:key??cfg.key},body)),signal:ac.signal});
+    const j=await r.json();if(!j.ok)throw new Error(j.err||'err');return j;
+  }finally{clearTimeout(tm)}
 }
-async function sync(){
+async function sync(manual){
   setStatus();
   if(!cfg.url||syncing)return;
-  syncing=true;
+  syncing=true;if(manual)$('status').textContent='🔄 جاري المزامنة…';
   try{
     while(pending.length){await api(pending[0]);pending.shift();lsSave();setStatus()}
     const j=await api({a:'all'});
@@ -519,16 +523,16 @@ async function sync(){
     const s=j.settings||{};['openA','openB','openC'].forEach(k=>{if(k in s)s[k]=Number(s[k])||0});
     settings=Object.assign(settings,s);
     const d=new Date();lastSync=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
-    lsSave();warn('');renderAll();
-  }catch(e){if(e.message==='key')warn('الرمز السري غلط — راجعه في الإعدادات');}
-  finally{syncing=false;setStatus()}
+    lsSave();warn('');renderAll();if(manual)toast('☁️ اتزامن ✓');
+  }catch(e){if(e.message==='key')warn('الرمز السري غلط — راجعه في الإعدادات');else if(manual)toast('⚠️ مقدرتش أوصل للشيت، هحاول تاني لوحدي')}
+  finally{syncing=false;setStatus();if(pending.length&&navigator.onLine&&!sync._retry){sync._retry=true;setTimeout(()=>{sync._retry=false;sync()},1500)}}
 }
 function queue(op){pending.push(op);lsSave();renderAll();sync()}
 
 /* ===== الحسابات ===== */
 const inRegion=t=>regOf(t)===region;
-function allTx(){return Object.values(months).flat()}
-function regTx(){return allTx().filter(inRegion)}
+function allTx(){return _all}
+function regTx(){return _reg||(_reg=_all.filter(inRegion))}
 function applyTx(b,t,sign=1){
   if(t.t==='inc')b[t.acc]+=sign*t.amt;
   else if(t.t==='exp')b[t.acc]-=sign*t.amt;
@@ -585,8 +589,9 @@ function renderAll(){
   $('mSub').textContent=region==='EG'?'':`${settings.nameA}: ${fmt(ms.A)} · ${settings.nameB}: ${fmt(ms.B)}`;
   const td=regTx().filter(t=>t.t==='exp'&&t.d===today()).reduce((a,t)=>a+t.amt,0);
   $('todaySp').textContent='☀️ صرفت النهاردة: '+fmt(td);
-  renderDays();renderAll2();renderMonth();setStatus();
+  renderTab();setStatus();
 }
+function renderTab(){if(curTab==='home')renderDays();else if(curTab==='all')renderAll2();else if(curTab==='month')renderMonth()}
 $('eyeBtn').onclick=()=>{cfg.hideBal=!cfg.hideBal;lsSave();['A','B','C'].forEach(a=>{const e=$('bv'+a);if(e)e._v=undefined});renderAll()};
 
 /* ===== الصرف اليومي ===== */
@@ -704,9 +709,8 @@ $('mPrev').onclick=()=>shiftMonth(-1);$('mNext').onclick=()=>shiftMonth(1);
 $('search').oninput=renderMonth;
 
 /* ===== التنقل وزرار الرجوع ===== */
-let curTab='home';
 function showTab(v){
-  curTab=v;
+  curTab=v;renderTab();
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
   ['home','all','month','set'].forEach(t=>{const s=$('v-'+t);const on=t===v;s.classList.toggle('hide',!on);if(on){s.classList.remove('vin');void s.offsetWidth;s.classList.add('vin')}});
   $('fab').classList.toggle('hide',v==='set');
@@ -773,12 +777,14 @@ $('fab').onclick=()=>{buzz(8);openForm()};
 $('fCancel').onclick=()=>closeSheet('sheet');
 $('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet('sheet')};
 $('fSave').onclick=()=>{
+  if(saving)return;
   const amt=parseFloat(fAmt);
   if(!(amt>0)){toast('اكتب المبلغ');const d=$('fAmtD');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');return}
   const t={id:editing?editing.id:uid(),t:fType,amt,d:$('fDate').value||today(),note:$('fNote').value.trim(),acc:'A',cat:'',by:editing?editing.by:cfg.me};
   if(fRegion==='EG'){t.acc='C';if(t.t==='trf')t.t='exp'}
   else if(fType!=='trf')t.acc=fAcc;
   if(t.t==='exp')t.cat=fCat;
+  saving=true;setTimeout(()=>saving=false,600);
   closeSheet('sheet');buzz(25);toast(editing?'اتعدّل ✓':'اتسجل ✓');
   if(t.d!==selDay&&!editing)selDay=t.d;
   queue({a:'upsert',tx:t});
@@ -1003,8 +1009,10 @@ setInterval(checkUpdate,10*60000);
 /* ===== التشغيل ===== */
 lsLoad();applyLook();showLock();renderAll();sync();
 history.replaceState({tab:'home'},'');
-setInterval(sync,60000);
+setInterval(()=>{if(!document.hidden)sync()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();checkUpdate()}});
+$('status').style.cursor='pointer';$('status').onclick=()=>{if(cfg.url){buzz(8);sync(true)}};
+window.addEventListener('offline',setStatus);
 window.addEventListener('online',sync);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
