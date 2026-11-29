@@ -1,5 +1,5 @@
-// مصاريفي v15 — أحدث نسخة من النت (بحد أقصى 3 ثواني) وإلا من النسخة المحفوظة، والخطوط محفوظة للأوفلاين
-const C='masarefy-v15';
+// مصاريفي v17 — أحدث نسخة من النت (بحد أقصى 3 ثواني) وإلا من النسخة المحفوظة، والخطوط محفوظة للأوفلاين
+const C='masarefy-v17';
 const F=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 const FONT=/fonts\.(googleapis|gstatic)\.com$/;
 self.addEventListener('install',e=>{
