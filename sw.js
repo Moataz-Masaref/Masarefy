@@ -1,5 +1,5 @@
-// مصاريفي v18 — أحدث نسخة من النت (بحد أقصى 3 ثواني) وإلا من النسخة المحفوظة، والخطوط محفوظة للأوفلاين
-const C='masarefy-v18';
+// مصاريفي v19 — أحدث نسخة من النت (بحد أقصى 3 ثواني) وإلا من النسخة المحفوظة، والخطوط محفوظة للأوفلاين
+const C='masarefy-v19';
 const F=['./','./index.html','./manifest.json','./icon-wallet-192.png','./icon-wallet-512.png'];
 const FONT=/fonts\.(googleapis|gstatic)\.com$/;
 self.addEventListener('install',e=>{

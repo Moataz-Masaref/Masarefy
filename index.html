@@ -303,7 +303,12 @@ header h1 svg.i{font-size:22px;vertical-align:-.2em;margin-left:4px}
 .face .fbal{font-size:28px;font-weight:800;line-height:1.15;position:relative;z-index:1;direction:rtl}
 .face .fbot{display:flex;justify-content:space-between;align-items:flex-end;font-size:11px;opacity:.9;position:relative;z-index:1;margin-top:2px}
 .face .fbot .dots4{letter-spacing:2px;font-family:Outfit,sans-serif;direction:ltr}
-.bkfoot{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 0 12px;font-size:12px;color:var(--mut)}
+.bkfoot{display:flex;align-items:center;gap:8px;margin:10px 2px 12px;font-size:12px;color:var(--mut)}
+.bkfoot .dts{display:flex;gap:5px;align-items:center}.bkfoot .hint{flex:1}
+.bkfoot .eyeb{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;font:inherit;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;transition:transform .12s}
+.bkfoot .eyeb:active{transform:scale(.94)}.bkfoot .eyeb svg.i{font-size:16px}
+.face .fflag{font-size:18px}
+.bank:not(.flip) .face.back,.bank.flip .face:not(.back){pointer-events:none}
 .bkfoot i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:all .3s}
 .bkfoot i.on{width:20px;border-radius:4px;background:var(--pri)}
 /* الثيم الذهبي */
@@ -577,7 +582,7 @@ header h1 svg.i{font-size:22px;vertical-align:-.2em;margin-left:4px}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn" class="hide">تراجع</button></div>
 
 <script>
-const APP_VER='v18';
+const APP_VER='v19';
 const CATS=[["أكل","🍽️"],["بقالة","🛒"],["بنزين","⛽"],["مواصلات","🚕"],["فواتير","🧾"],["بيت","🏠"],["صحة","💊"],["ملابس","👕"],["ترفيه","🎉"],["تحويل لأهلي","👨‍👩‍👧"],["اتصالات","📱"],["أخرى","📦"]];
 const catIcon=c=>(CATS.find(x=>x[0]===c)||["","📦"])[1];
 const $=id=>document.getElementById(id);
@@ -687,7 +692,7 @@ function countUp(el,v,f){
   if(el._v===v&&el._f===f)return;const from=el._v??0;el._v=v;el._f=f;
   if(f==='hide'){el.innerHTML='<span class="nm">••••••</span>';return}
   const t0=performance.now(),D=600;cancelAnimationFrame(el._raf);
-  const step=t=>{const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.innerHTML=fmtH(from+(v-from)*e,f);if(p<1)el._raf=requestAnimationFrame(step)};
+  const step=t=>{const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.innerHTML=fmtH(p<1?Math.round(from+(v-from)*e):v,f);if(p<1)el._raf=requestAnimationFrame(step)};
   el._raf=requestAnimationFrame(step);
 }
 
@@ -788,12 +793,12 @@ function renderAll(){
   if($('bank')._k!==key){$('bank')._k=key;
     const now=new Date(),exp=String(now.getMonth()+1).padStart(2,'0')+'/'+String(now.getFullYear()+3).slice(2);
     $('bank').innerHTML='<div class="tilt" id="tilt">'+accs.map((a,i)=>`<div class="face ${a} ${i?'back':''}"><div class="shine"></div>
-      <div class="top"><div class="brand">${ico('wallet')} مصاريفي</div><button class="eye">${ico(cfg.hideBal?'eyeoff':'eye')} ${cfg.hideBal?'إظهار':'إخفاء'}</button></div>
+      <div class="top"><div class="brand">${ico('wallet')} مصاريفي</div><div class="fflag">${a==='C'?'🇪🇬':'🇸🇦'}</div></div>
       <div class="mid"><div class="chip"></div><div class="nfc">${ico('nfc')}</div></div>
       <div class="fname">${esc(accName(a))}</div><div class="fbal" id="bv${a}"></div>
       <div class="fbot"><span id="bd${a}"></span><span class="dots4">•••• ${{A:'7821',B:'4390',C:'2026'}[a]} · ${exp}</span></div></div>`).join('')+'</div>';
     $('bank').classList.toggle('flip',false);
-    $('bkFoot').innerHTML=accs.length>1?'<i class="on"></i><i></i><span>دوس على الكارت عشان تقلبه</span>':'';
+    $('bkFoot').innerHTML=(accs.length>1?'<span class="dts"><i class="on"></i><i></i></span><span class="hint">دوس على الكارت عشان تقلبه</span>':'<span class="hint"></span>')+`<button class="eyeb" id="eyeBtn">${ico(cfg.hideBal?'eyeoff':'eye')} ${cfg.hideBal?'إظهار':'إخفاء'}</button>`;
     accs.forEach(a=>{$('bv'+a)._v=undefined});
   }
   accs.forEach(a=>{
@@ -808,11 +813,16 @@ function renderAll(){
   renderTab();setStatus();
 }
 function renderTab(){if(curTab==='home')renderDays();else if(curTab==='debt')renderDebts();else if(curTab==='all')renderAll2();else if(curTab==='month')renderMonth()}
+$('bkFoot').onclick=e=>{
+  if(!e.target.closest('#eyeBtn'))return;
+  cfg.hideBal=!cfg.hideBal;lsSave();buzz(8);snd('tap');
+  const fl=$('bank').classList.contains('flip');renderAll();$('bank').classList.toggle('flip',fl);
+  document.querySelectorAll('#bkFoot .dts i').forEach((x,i)=>x.classList.toggle('on',fl?i===1:i===0));
+};
 $('bank').onclick=e=>{
-  if(e.target.closest('.eye')){cfg.hideBal=!cfg.hideBal;lsSave();buzz(8);snd('tap');const fl=$('bank').classList.contains('flip');renderAll();$('bank').classList.toggle('flip',fl);return}
   if(region==='EG')return;
   const f=$('bank').classList.toggle('flip');buzz(10);snd('tap');
-  document.querySelectorAll('#bkFoot i').forEach((x,i)=>x.classList.toggle('on',f?i===1:i===0));
+  document.querySelectorAll('#bkFoot .dts i').forEach((x,i)=>x.classList.toggle('on',f?i===1:i===0));
 };
 /* لمعة وميلان الكارت */
 let tiltRaf=0;
