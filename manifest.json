@@ -1,1 +1,75 @@
-{"name": "مصاريفي", "short_name": "مصاريفي", "start_url": "./index.html", "scope": "./", "display": "standalone", "dir": "rtl", "lang": "ar", "background_color": "#f4f6f5", "theme_color": "#0f766e", "icons": [{"src": "icon-wallet-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"}, {"src": "icon-wallet-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
+{
+ "name": "مصاريفي",
+ "short_name": "مصاريفي",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "dir": "rtl",
+ "lang": "ar",
+ "background_color": "#f4f6f5",
+ "theme_color": "#0f766e",
+ "icons": [
+  {
+   "src": "icon-wallet-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-wallet-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "مصروف جديد",
+   "short_name": "مصروف جديد",
+   "url": "./index.html?a=add",
+   "icons": [
+    {
+     "src": "icon-wallet-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "سلفة جديدة",
+   "short_name": "سلفة",
+   "url": "./index.html?a=debt",
+   "icons": [
+    {
+     "src": "icon-wallet-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "كل العمليات",
+   "short_name": "العمليات",
+   "url": "./index.html?a=today",
+   "icons": [
+    {
+     "src": "icon-wallet-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "الأصول والزكاة",
+   "short_name": "الأصول",
+   "url": "./index.html?a=assets",
+   "icons": [
+    {
+     "src": "icon-wallet-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ]
+}
