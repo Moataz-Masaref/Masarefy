@@ -388,6 +388,29 @@ header h1 svg.i{font-size:22px;vertical-align:-.2em;margin-left:4px}
 .occ button.on{background:#db2777;border-color:#db2777;color:#fff;font-weight:700}
 #fGiftWrap{background:color-mix(in srgb,#db2777 7%,transparent);border-radius:12px;padding:8px;margin-bottom:8px}
 #fGiftWrap input{padding:8px;font-size:14px;margin-bottom:6px}
+/* ===== v22: شريط من 5 تبويبات ===== */
+.fab{display:none!important}
+nav button{font-size:11px;padding:6px 2px}
+nav button b svg.i{font-size:22px}
+nav .navadd{flex:0 0 66px;position:relative}
+nav .navadd b{width:56px;height:56px;margin:-26px auto 0;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#14b8a6,#0f766e);box-shadow:0 8px 20px rgba(15,118,110,.4),0 0 0 5px var(--card);transition:transform .2s}
+nav .navadd b svg.i{font-size:28px;stroke-width:2.4}
+nav .navadd:active b{transform:scale(.9) rotate(90deg)}
+body.eg nav .navadd b{background:linear-gradient(135deg,#f97316,#c2410c);box-shadow:0 8px 20px rgba(194,65,12,.4),0 0 0 5px var(--card)}
+[data-theme=gold] nav .navadd b,[data-theme=gold] body.eg nav .navadd b{background:linear-gradient(135deg,#f8e9b0,#d4af37 55%,#a67c1a);color:#17120a;box-shadow:0 8px 20px rgba(212,175,55,.35),0 0 0 5px #0a0a0c}
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border:0;border-radius:20px;padding:18px 14px;min-height:150px;text-align:right;color:#fff;font:inherit;display:flex;flex-direction:column;gap:6px;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 10px 24px color-mix(in srgb,var(--g1) 35%,transparent);position:relative;overflow:hidden;animation:fi .4s both;transition:transform .15s}
+.tile:nth-child(2){animation-delay:.05s}.tile:nth-child(3){animation-delay:.1s}.tile:nth-child(4){animation-delay:.15s}
+.tile:active{transform:scale(.96)}
+.tile:after{content:"";position:absolute;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.1);top:-60px;left:-50px}
+.tile i{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-style:normal}
+.tile i svg.i{font-size:24px}
+.tile b{font-size:16px;margin-top:auto;position:relative;z-index:1}.tile small{font-size:12px;opacity:.9;position:relative;z-index:1;line-height:1.5}
+[data-theme=gold] .tile{background:linear-gradient(135deg,#1c1a17,#0d0c0a);border:1px solid rgba(212,175,55,.3);color:#f3ecd8;box-shadow:none}
+[data-theme=gold] .tile i{background:rgba(212,175,55,.15);color:#d4af37}
+.backbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.backbar button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;font:inherit;font-size:13px;font-weight:700}
+.hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -436,6 +459,7 @@ header h1 svg.i{font-size:22px;vertical-align:-.2em;margin-left:4px}
 
   <!-- السلف -->
   <section id="v-debt" class="hide">
+    <div class="backbar"><button data-back="1">‹ المزيد</button></div>
     <div class="dsum"><div class="l"><small>🤝 ليك عند الناس</small><b id="dLent">0</b></div><div class="o"><small>🤲 عليك للناس</small><b id="dOwe">0</b></div></div>
     <div class="flt" id="dFlt"><button data-f="open" class="on">⏳ مفتوحة</button><button data-f="clear">✅ خالصة</button><button data-f="all">الكل</button></div>
     <div id="pList"></div>
@@ -443,6 +467,7 @@ header h1 svg.i{font-size:22px;vertical-align:-.2em;margin-left:4px}
 
   <!-- الهدايا والمجاملات -->
   <section id="v-gift" class="hide">
+    <div class="backbar"><button data-back="1">‹ المزيد</button></div>
     <div class="flt" id="gPer"><button data-p="y" class="on">📅 السنة دي</button><button data-p="m">الشهر ده</button><button data-p="all">الكل</button></div>
     <div class="gsum"><small>🎁 صرفت على الهدايا والمجاملات</small><div class="gv" id="gTot">0</div><div class="gk" id="gK"></div></div>
     <div class="card"><h3>حسب المناسبة</h3><div id="gOcc"></div></div>
@@ -452,6 +477,7 @@ header h1 svg.i{font-size:22px;vertical-align:-.2em;margin-left:4px}
 
   <!-- الأصول والزكاة -->
   <section id="v-assets" class="hide">
+    <div class="backbar"><button data-back="1">‹ المزيد</button></div>
     <div class="nw"><small>💎 صافي ثروتك</small><div class="nwv" id="nwVal">0</div><div class="brk" id="nwBrk"></div></div>
     <div class="card">
       <div class="lockbar"><h3 style="margin:0;flex:1">🪙 سعر جرام الذهب النهاردة</h3></div>
@@ -522,7 +548,18 @@ header h1 svg.i{font-size:22px;vertical-align:-.2em;margin-left:4px}
   </section>
 
   <!-- الإعدادات -->
+  <!-- المزيد -->
+  <section id="v-more" class="hide">
+    <div class="hub" id="hub">
+      <button class="tile" data-go="debt" style="--g1:#6d28d9;--g2:#a855f7"><i data-ico="users"></i><b>السلف</b><small id="hDebt"></small></button>
+      <button class="tile" data-go="gift" style="--g1:#9d174d;--g2:#ec4899"><i data-ico="gift"></i><b>الهدايا والمجاملات</b><small id="hGift"></small></button>
+      <button class="tile" data-go="assets" style="--g1:#92400e;--g2:#f59e0b"><i data-ico="gem"></i><b>الأصول والزكاة</b><small id="hAst"></small></button>
+      <button class="tile" data-go="set" style="--g1:#334155;--g2:#64748b"><i data-ico="sliders"></i><b>الإعدادات</b><small>الشكل · القفل · المزامنة</small></button>
+    </div>
+  </section>
+
   <section id="v-set" class="hide">
+    <div class="backbar"><button data-back="1">‹ المزيد</button></div>
     <div class="card">
       <h3>🎨 الشكل</h3>
       <label style="margin-top:0">المظهر</label>
@@ -592,11 +629,9 @@ header h1 svg.i{font-size:22px;vertical-align:-.2em;margin-left:4px}
 <nav>
   <button data-v="home" class="on"><b data-ico="home"></b>الرئيسية</button>
   <button data-v="all"><b data-ico="list"></b>العمليات</button>
-  <button data-v="debt"><b data-ico="users"></b>السلف</button>
-  <button data-v="gift"><b data-ico="gift"></b>الهدايا</button>
+  <button data-v="add" class="navadd" aria-label="إضافة"><b data-ico="plus"></b></button>
   <button data-v="month"><b data-ico="chart"></b>التقارير</button>
-  <button data-v="assets"><b data-ico="gem"></b>الأصول</button>
-  <button data-v="set"><b data-ico="sliders"></b>الإعدادات</button>
+  <button data-v="more"><b data-ico="grid"></b>المزيد</button>
 </nav>
 
 <!-- شاشة الإضافة -->
@@ -687,7 +722,7 @@ header h1 svg.i{font-size:22px;vertical-align:-.2em;margin-left:4px}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn" class="hide">تراجع</button></div>
 
 <script>
-const APP_VER='v21';
+const APP_VER='v22';
 const CATS=[["أكل","🍽️"],["بقالة","🛒"],["بنزين","⛽"],["مواصلات","🚕"],["فواتير","🧾"],["بيت","🏠"],["صحة","💊"],["ملابس","👕"],["ترفيه","🎉"],["تحويل لأهلي","👨‍👩‍👧"],["اتصالات","📱"],["هدايا ومجاملات","🎁"],["أخرى","📦"]];
 const catIcon=c=>(CATS.find(x=>x[0]===c)||["","📦"])[1];
 const $=id=>document.getElementById(id);
@@ -750,6 +785,8 @@ swap:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
 lend:'<path d="M7 17 17 7"/><path d="M9 7h8v8"/>',
 lback:'<path d="M17 7 7 17"/><path d="M15 17H7V9"/>',
 borrow:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+grid:'<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
 repay:'<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 5-5"/>',
 gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
 gem:'<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21 8 9l4-6 4 6z"/>',
@@ -929,7 +966,7 @@ function renderAll(){
   $('todaySp').textContent='☀️ صرفت النهاردة: '+fmt(td);
   renderTab();setStatus();
 }
-function renderTab(){if(curTab==='gift')renderGifts();else if(curTab==='assets')renderAssets();else if(curTab==='home'){renderDays();zBanner()}else if(curTab==='debt')renderDebts();else if(curTab==='all')renderAll2();else if(curTab==='month')renderMonth()}
+function renderTab(){if(curTab==='more'){renderMore();return}if(curTab==='gift')renderGifts();else if(curTab==='assets')renderAssets();else if(curTab==='home'){renderDays();zBanner()}else if(curTab==='debt')renderDebts();else if(curTab==='all')renderAll2();else if(curTab==='month')renderMonth()}
 $('bkFoot').onclick=e=>{
   if(!e.target.closest('#eyeBtn'))return;
   cfg.hideBal=!cfg.hideBal;lsSave();buzz(8);snd('tap');
@@ -1227,7 +1264,7 @@ function zBanner(){
   $('zBan').classList.remove('hide');
   $('zBan').innerHTML=`<b>🕌</b><span style="flex:1">${days<0?'موعد الزكاة عدّى من '+Math.abs(days)+' يوم':days===0?'النهاردة موعد الزكاة':'موعد الزكاة بعد '+days+' يوم'} · ${HIJ(due)}</span><span>‹</span>`;
 }
-$('zBan').onclick=()=>{history.pushState({tab:'assets'},'');showTab('assets');setTimeout(()=>$('zakatCard').scrollIntoView({behavior:'smooth'}),300)};
+$('zBan').onclick=()=>{history.pushState({tab:'assets',from:'home'},'');showTab('assets');setTimeout(()=>$('zakatCard').scrollIntoView({behavior:'smooth'}),300)};
 [['zJewel','zJewel'],['zLent','zLent'],['zOwe','zOwe']].forEach(([id,k])=>$(id).onchange=()=>{settings=Object.assign({},settings,{[k]:$(id).checked?'1':'0'});buzz(8);queue({a:'settings',s:settings})});
 $('zDate').onchange=()=>{settings=Object.assign({},settings,{zakatDate:$('zDate').value});queue({a:'settings',s:settings})};
 $('zPaid').onclick=()=>{settings=Object.assign({},settings,{zakatDate:today()});buzz(25);snd('win');toast('تقبّل الله 🤲 هفكرك بعد سنة هجرية');queue({a:'settings',s:settings})};
@@ -1268,18 +1305,37 @@ $('gPer').onclick=e=>{const b=e.target.closest('button');if(!b)return;gPer=b.dat
 $('gPpl').addEventListener('click',e=>{if(e.target.closest('.tx'))return;const h=e.target.closest('.ph2');if(!h)return;const n=h.parentElement.dataset.p;gOpen=gOpen===n?null:n;
   document.querySelectorAll('#gPpl .pcard').forEach(x=>x.classList.toggle('open',x.dataset.p===gOpen));$('gPpl')._h=null;buzz(5)});
 
+
+/* ===== صفحة المزيد ===== */
+function renderMore(){
+  let lent=0,owe=0;const ppl={};regTx().forEach(t=>{if(isDebt(t))ppl[t.cat]=(ppl[t.cat]||0)+(t.t==='lend'||t.t==='repay'?1:-1)*t.amt});
+  Object.values(ppl).forEach(v=>{if(v>0.009)lent+=v;else if(v<-0.009)owe-=v});
+  $('hDebt').textContent=lent||owe?`ليك ${fmt(lent)}${owe?' · عليك '+fmt(owe):''}`:'مفيش سلف مفتوحة';
+  const y=today().slice(0,4);const g=regTx().filter(t=>isGift(t)&&t.d.slice(0,4)===y).reduce((a,t)=>a+t.amt,0);
+  $('hGift').textContent=g?`السنة دي: ${fmt(g)}`:'مفيش هدايا السنة دي';
+  const due=zakatDue();let zs='';if(due){const d=Math.ceil((due-new Date(today()+'T00:00'))/864e5);zs=d<0?' · الزكاة متأخرة':d<=30?` · الزكاة بعد ${d} يوم`:''}
+  const T=astTotals(region);$('hAst').textContent='صافي الثروة: '+fmt(T.acc+T.gold+T.sav+T.cash+T.lent-T.owe)+zs;
+}
+
 /* ===== التنقل وزرار الرجوع ===== */
+const SUB=['debt','gift','assets','set'];
 function showTab(v){
   curTab=v;renderTab();
-  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
-  ['home','all','debt','gift','month','assets','set'].forEach(t=>{const s=$('v-'+t);const on=t===v;s.classList.toggle('hide',!on);if(on){s.classList.remove('vin');void s.offsetWidth;s.classList.add('vin')}});
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v||(x.dataset.v==='more'&&SUB.includes(v))));
+  ['home','all','debt','gift','month','assets','set','more'].forEach(t=>{const s=$('v-'+t);const on=t===v;s.classList.toggle('hide',!on);if(on){s.classList.remove('vin');void s.offsetWidth;s.classList.add('vin')}});
   $('fab').classList.toggle('hide',v==='set'||v==='assets');
   if(v==='assets')loadGold();
   if(v==='set'){fillAcc();lockAcc(true);paintDef();paintLock();paintLook();$('cUrl').value=cfg.url;$('cKey').value=cfg.key;$('cMe').value=cfg.me}
   window.scrollTo(0,0);
 }
+function goMore(){if(history.state&&history.state.from==='more')history.back();else{history.replaceState({tab:'more'},'');showTab('more')}}
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{buzz(8);goMore()});
+$('hub').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;buzz(8);snd('tap');history.pushState({tab:t.dataset.go,from:'more'},'');showTab(t.dataset.go)};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
-  const v=b.dataset.v;if(v===curTab)return;buzz(8);
+  const v=b.dataset.v;
+  if(v==='add'){$('fab').onclick();return}
+  if(v==='more'&&SUB.includes(curTab)){buzz(8);goMore();return}
+  if(v===curTab)return;buzz(8);
   if(v==='home'){if(history.state&&history.state.tab)history.back();else showTab('home');return}
   if(curTab==='home')history.pushState({tab:v},'');else history.replaceState({tab:v},'');
   showTab(v);
@@ -1346,7 +1402,7 @@ function prepForm(t,dm){
   paintForm();
 }
 function openForm(t,dm){prepForm(t,dm);openSheet('sheet')}
-$('fab').onclick=()=>{buzz(8);if(curTab==='gift'){prepForm(null);fCat=GCAT;paintForm();openSheet('sheet');return}openForm(null,curTab==='debt')};
+$('fab').onclick=()=>{buzz(8);if(curTab==='assets'){openAsset(null,'gold');return}if(curTab==='gift'){prepForm(null);fCat=GCAT;paintForm();openSheet('sheet');return}openForm(null,curTab==='debt')};
 $('fCancel').onclick=()=>closeSheet('sheet');
 $('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet('sheet')};
 $('fSave').onclick=()=>{
