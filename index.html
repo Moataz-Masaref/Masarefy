@@ -722,7 +722,7 @@ body.eg nav .navadd b{background:linear-gradient(135deg,#f97316,#c2410c);box-sha
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn" class="hide">تراجع</button></div>
 
 <script>
-const APP_VER='v23';
+const APP_VER='v24';
 const CATS=[["أكل","🍽️"],["بقالة","🛒"],["بنزين","⛽"],["مواصلات","🚕"],["فواتير","🧾"],["بيت","🏠"],["صحة","💊"],["ملابس","👕"],["ترفيه","🎉"],["تحويل لأهلي","👨‍👩‍👧"],["اتصالات","📱"],["هدايا ومجاملات","🎁"],["أخرى","📦"]];
 const catIcon=c=>(CATS.find(x=>x[0]===c)||["","📦"])[1];
 const $=id=>document.getElementById(id);
@@ -1264,7 +1264,7 @@ function zBanner(){
   $('zBan').classList.remove('hide');
   $('zBan').innerHTML=`<b>🕌</b><span style="flex:1">${days<0?'موعد الزكاة عدّى من '+Math.abs(days)+' يوم':days===0?'النهاردة موعد الزكاة':'موعد الزكاة بعد '+days+' يوم'} · ${HIJ(due)}</span><span>‹</span>`;
 }
-$('zBan').onclick=()=>{history.pushState({tab:'assets',from:'home'},'');showTab('assets');setTimeout(()=>$('zakatCard').scrollIntoView({behavior:'smooth'}),300)};
+$('zBan').onclick=()=>{goTab('assets');setTimeout(()=>$('zakatCard').scrollIntoView({behavior:'smooth'}),300)};
 [['zJewel','zJewel'],['zLent','zLent'],['zOwe','zOwe']].forEach(([id,k])=>$(id).onchange=()=>{settings=Object.assign({},settings,{[k]:$(id).checked?'1':'0'});buzz(8);queue({a:'settings',s:settings})});
 $('zDate').onchange=()=>{settings=Object.assign({},settings,{zakatDate:$('zDate').value});queue({a:'settings',s:settings})};
 $('zPaid').onclick=()=>{settings=Object.assign({},settings,{zakatDate:today()});buzz(25);snd('win');toast('تقبّل الله 🤲 هفكرك بعد سنة هجرية');queue({a:'settings',s:settings})};
@@ -1275,9 +1275,9 @@ function runShortcut(){
   history.replaceState({tab:'home'},'',location.pathname);
   setTimeout(()=>{
     if(a==='add')openForm();
-    else if(a==='debt'){history.pushState({tab:'debt'},'');showTab('debt');setTimeout(()=>openForm(null,true),250)}
-    else if(a==='today'){history.pushState({tab:'all'},'');showTab('all');}
-    else if(a==='assets'){history.pushState({tab:'assets'},'');showTab('assets')}
+    else if(a==='debt'){goTab('debt');setTimeout(()=>openForm(null,true),250)}
+    else if(a==='today'){goTab('all')}
+    else if(a==='assets'){goTab('assets')}
   },1250);
 }
 
@@ -1328,26 +1328,43 @@ function showTab(v){
   if(v==='set'){fillAcc();lockAcc(true);paintDef();paintLock();paintLook();$('cUrl').value=cfg.url;$('cKey').value=cfg.key;$('cMe').value=cfg.me}
   window.scrollTo(0,0);
 }
-function goMore(){if(history.state&&history.state.from==='more')history.back();else{history.replaceState({tab:'more'},'');showTab('more')}}
+/* ===== زرار الرجوع: CloseWatcher على أندرويد، وhistory كبديل ===== */
+const HAS_CW=typeof CloseWatcher==='function';
+const BS=[];let ignorePop=0;
+function bpush(key,undo){
+  const e={key,undo};
+  if(HAS_CW){try{e.w=new CloseWatcher();e.w.onclose=()=>{const i=BS.indexOf(e);if(i>=0)BS.splice(i,1);e.undo()}}catch(err){}}
+  else history.pushState({bs:BS.length+1},'');
+  BS.push(e);
+}
+const btop=()=>BS[BS.length-1];
+function bdrop(e){const i=BS.indexOf(e);if(i<0)return;BS.splice(i,1);if(HAS_CW){if(e.w){e.w.onclose=null;try{e.w.destroy()}catch(x){}}}else{ignorePop++;history.back()}}
+function bpop(key){const e=btop();if(!e||e.key!==key)return false;bdrop(e);e.undo();return true}
+window.addEventListener('popstate',()=>{if(HAS_CW)return;if(ignorePop>0){ignorePop--;return}const e=BS.pop();if(e)e.undo()});
+const toHome=()=>showTab('home');
+function goHome(){while(BS.length)bdrop(btop());document.querySelectorAll('.sheet.show').forEach(x=>x.classList.remove('show'));showTab('home')}
+function goTab(v){ // تبويب رئيسي من الشريط
+  while(btop()&&btop().key!=='tab')bdrop(btop());
+  document.querySelectorAll('.sheet.show').forEach(x=>x.classList.remove('show'));
+  if(!btop())bpush('tab',toHome);
+  showTab(v);
+}
+function goSub(v){if(curTab==='home'){goTab(v);return}bpush('sub',()=>showTab('more'));showTab(v)}
+function goMore(){if(btop()&&btop().key==='sub')bpop('sub');else goTab('more')}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{buzz(8);goMore()});
-$('hub').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;buzz(8);snd('tap');history.pushState({tab:t.dataset.go,from:'more'},'');showTab(t.dataset.go)};
+$('hub').onclick=e=>{const t=e.target.closest('.tile');if(!t)return;buzz(8);snd('tap');goSub(t.dataset.go)};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   const v=b.dataset.v;
   if(v==='add'){$('fab').onclick();return}
   if(v==='more'&&SUB.includes(curTab)){buzz(8);goMore();return}
   if(v===curTab)return;buzz(8);
-  if(v==='home'){if(history.state&&history.state.tab)history.back();else showTab('home');return}
-  if(curTab==='home')history.pushState({tab:v},'');else history.replaceState({tab:v},'');
-  showTab(v);
+  if(v==='home'){goHome();return}
+  goTab(v);
 });
-function openSheet(id){$(id).classList.add('show');history.pushState({tab:curTab,sheet:id},'')}
-function closeSheet(id){if(!$(id).classList.contains('show'))return;if(history.state&&history.state.sheet===id)history.back();else $(id).classList.remove('show')}
-function swapSheet(from,to){$(from).classList.remove('show');$(to).classList.add('show');history.replaceState({tab:curTab,sheet:to},'')}
-window.addEventListener('popstate',e=>{
-  const st=e.state||{};
-  document.querySelectorAll('.sheet.show').forEach(s=>{if(s.id!==st.sheet)s.classList.remove('show')});
-  const tab=st.tab||'home';if(tab!==curTab)showTab(tab);
-});
+function openSheet(id){$(id).classList.add('show');bpush('sheet:'+id,()=>$(id).classList.remove('show'))}
+function closeSheet(id){if(!$(id).classList.contains('show'))return;if(!bpop('sheet:'+id))$(id).classList.remove('show')}
+function swapSheet(from,to){$(from).classList.remove('show');$(to).classList.add('show');const e=btop();
+  if(e&&e.key==='sheet:'+from){e.key='sheet:'+to;e.undo=()=>$(to).classList.remove('show')}else bpush('sheet:'+to,()=>$(to).classList.remove('show'))}
 $('rTabs').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.r===region)return;region=b.dataset.r;buzz(8);try{localStorage.setItem('masarefy_region',region)}catch(e){}
   ['A','B','C'].forEach(a=>{const el=$('bv'+a);if(el)el._v=undefined});$('mTot')._v=0;renderAll()};
 
