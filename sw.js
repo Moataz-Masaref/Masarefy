@@ -1,6 +1,6 @@
-// مصاريفي v22 — أحدث نسخة من النت (بحد أقصى 3 ثواني) وإلا من النسخة المحفوظة، والخطوط محفوظة للأوفلاين
-const C='masarefy-v22';
-const F=['./','./index.html','./manifest.json','./icon-wallet-192.png','./icon-wallet-512.png'];
+// مصاريفي v23 — أحدث نسخة من النت (بحد أقصى 3 ثواني) وإلا من النسخة المحفوظة، والخطوط محفوظة للأوفلاين
+const C='masarefy-v23';
+const F=['./','./index.html','./manifest.json','./icon-any-192.png','./icon-any-512.png','./icon-mask-192.png','./icon-mask-512.png'];
 const FONT=/fonts\.(googleapis|gstatic)\.com$/;
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))));
