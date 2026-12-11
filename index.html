@@ -23,7 +23,6 @@ header .st{font-size:12px;opacity:.85}
 main{padding:12px 12px 70px;max-width:560px;margin:auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .row{display:flex;gap:10px}.row>*{flex:1}
-.acc .lbl{font-size:13px;color:var(--mut)}.acc .val{font-size:22px;font-weight:800}
 .big{font-size:28px;font-weight:800;color:var(--red)}
 .muted{color:var(--mut);font-size:13px}
 h3{margin:0 0 10px;font-size:16px}
@@ -46,7 +45,6 @@ nav button.on{color:var(--pri);font-weight:700}
 .seg button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
-input.amt-in{font-size:26px;font-weight:800;text-align:center}
 .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .cats button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 2px;font:inherit;font-size:12px;color:var(--ink)}
 .cats button span{display:block;font-size:20px}
@@ -158,22 +156,9 @@ header h1 .ver{font-size:11px;font-weight:300;opacity:.75;margin-right:6px;lette
 .upd b{background:#0f766e;color:#fff;border-radius:8px;padding:4px 10px;font-size:12px}
 body.eg .upd{color:#9a3412}body.eg .upd b{background:#c2410c}
 @keyframes pop{from{transform:translateY(-6px);opacity:0}}
-
 /* ===== v13 ===== */
 body.eg header,body.eg .fab,body.eg .btn:not(.ghost):not(.danger){color:#fff}
 header,body,.card,.rtabs button{transition:background-color .35s,color .35s}
-/* كارت الأرصدة */
-.balcard{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 8px 22px rgba(15,118,110,.28);position:relative;overflow:hidden}
-.balcard:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08);top:-70px;left:-50px}
-body.eg .balcard{background:linear-gradient(135deg,#9a3412,#f97316);box-shadow:0 8px 22px rgba(154,52,18,.28)}
-.balcard .bh{display:flex;justify-content:space-between;align-items:center;font-size:13px;opacity:.9;margin-bottom:8px;position:relative;z-index:1}
-.balcard .eye{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:20px;padding:3px 10px;font:inherit;font-size:13px}
-.balcard .bals{display:flex;gap:12px;position:relative;z-index:1}
-.balcard .bals>div{flex:1}
-.balcard .bals>div+div{border-right:1px solid rgba(255,255,255,.25);padding-right:12px}
-.balcard .bn{font-size:12px;opacity:.85}
-.balcard .bv{font-size:22px;font-weight:800;letter-spacing:.3px}
-.balcard .bd{font-size:11px;margin-top:2px;opacity:.95}
 .today-sp{display:inline-block;margin-top:6px;background:var(--pri2);color:var(--pri);border-radius:20px;padding:3px 12px;font-size:13px;font-weight:700}
 /* السحب على العمليات */
 .sw{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
@@ -224,7 +209,6 @@ section.vin{animation:vin .3s ease both}
 .cats button.on span{display:block;animation:popin .3s}
 .lockscr .dots i{transition:background-color .15s,transform .15s}.lockscr .dots i.f{transform:scale(1.2)}
 .upd.show{animation:pop .3s,pulse 1.6s 1s 3}
-.balcard{animation:vin .4s both}
 /* ===== v15: السلف والتقويم ===== */
 .debt{color:var(--pur)}
 .ic.d{background:var(--pur2)}
@@ -259,7 +243,6 @@ nav button b svg.i{font-size:21px}
 .cd.fut{opacity:.4}.cd.blank{visibility:hidden}
 .cal .cleg{display:flex;align-items:center;gap:4px;justify-content:center;font-size:10px;color:var(--mut);margin-top:6px}
 .cal .cleg i{width:14px;height:10px;border-radius:3px;display:inline-block}
-
 /* ===== v17: الفخامة ===== */
 .nm{font-family:Outfit,Cairo,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.2px;font-weight:700}
 .cur{font-size:.58em;opacity:.7;margin-right:4px;font-weight:600;font-family:Cairo,sans-serif}
@@ -411,6 +394,15 @@ body.eg nav .navadd b{background:linear-gradient(135deg,#f97316,#c2410c);box-sha
 .backbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .backbar button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;font:inherit;font-size:13px;font-weight:700}
 .hide{display:none!important}
+/* ===== v25: التنقل بين العمليات في التفاصيل ===== */
+.dnav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:-4px 0 8px}
+.dnav button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;transition:opacity .2s,transform .12s}
+.dnav button:active{transform:scale(.94)}.dnav button:disabled{opacity:.3}
+.dnav span{font-size:12px;color:var(--mut);font-family:Outfit,Cairo,sans-serif}
+#dCard{touch-action:pan-y;transition:transform .2s,opacity .2s}
+#dCard.drag{transition:none}
+#dCard.inL{animation:dinL .26s cubic-bezier(.2,.8,.2,1)}#dCard.inR{animation:dinR .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes dinL{from{transform:translateX(-70px);opacity:0}}@keyframes dinR{from{transform:translateX(70px);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -666,13 +658,16 @@ body.eg nav .navadd b{background:linear-gradient(135deg,#f97316,#c2410c);box-sha
 </div></div>
 
 <!-- شاشة التفاصيل -->
-<div class="sheet" id="dSheet"><div class="in">
+<div class="sheet" id="dSheet"><div class="in" id="dIn">
+  <div class="dnav" id="dNav"><button id="dPrev">› اللي قبلها</button><span id="dPos"></span><button id="dNext">اللي بعدها ‹</button></div>
+  <div id="dCard">
   <div style="text-align:center">
     <div class="ic" id="dIc" style="width:56px;height:56px;font-size:28px;margin:0 auto 6px"></div>
     <div id="dTitle" style="font-weight:800;font-size:18px"></div>
     <div id="dAmt" class="amt" style="font-size:28px;margin:4px 0 10px"></div>
   </div>
   <div id="dRows"></div>
+  </div>
   <button class="btn" id="dRep">🔁 كرّرها النهاردة</button>
   <div class="row">
     <button class="btn ghost" id="dEdit">✏️ تعديل</button>
@@ -722,7 +717,7 @@ body.eg nav .navadd b{background:linear-gradient(135deg,#f97316,#c2410c);box-sha
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn" class="hide">تراجع</button></div>
 
 <script>
-const APP_VER='v24';
+const APP_VER='v25';
 const CATS=[["أكل","🍽️"],["بقالة","🛒"],["بنزين","⛽"],["مواصلات","🚕"],["فواتير","🧾"],["بيت","🏠"],["صحة","💊"],["ملابس","👕"],["ترفيه","🎉"],["تحويل لأهلي","👨‍👩‍👧"],["اتصالات","📱"],["هدايا ومجاملات","🎁"],["أخرى","📦"]];
 const catIcon=c=>(CATS.find(x=>x[0]===c)||["","📦"])[1];
 const $=id=>document.getElementById(id);
@@ -1444,22 +1439,23 @@ $('fSave').onclick=()=>{
 /* ===== التفاصيل ===== */
 function findTx(id){return allTx().find(x=>x.id===id)}
 let dTx=null,dArm=false;
-function openDetails(t){
+function openDetails(t){fillDetails(t);openSheet('dSheet')}
+function fillDetails(t){
   dTx=t;dArm=false;$('dDel').textContent='🗑️ حذف';
   const r=regOf(t);const d=new Date(t.d+'T00:00');
   const dateStr=WD[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
-  let ic,title,cls,rows=[['التاريخ',dateStr]];
-  if(isDebt(t)){const D=DEBT[t.t];ic=D.ic;title=D.ttl(t.cat);cls='debt';rows.push(['الشخص','👤 '+t.cat],[D.sign<0?'من حساب':'على حساب',accName(t.acc)]);const pb=personBal(t.cat);rows.push(['الحساب مع '+t.cat,pb>0?'ليك عنده '+fmtR(pb,r):pb<0?'عليك له '+fmtR(-pb,r):'خالصين ✓'])}
-  else if(t.t==='exp'){ic=catIcon(t.cat);title='مصروف · '+t.cat;cls='neg';rows.push(['البند',catIcon(t.cat)+' '+t.cat],['اتصرف من',accName(t.acc)])}
-  else if(t.t==='inc'){ic='💵';title=r==='EG'?'إيداع':'راتب / دخل';cls='pos';rows.push(['نزل على',accName(t.acc)])}
-  else{ic='🔁';title='تحويل';cls='trf';rows.push(['من',settings.nameA],['إلى',settings.nameB])}
+  let title,cls,rows=[['التاريخ',dateStr]];
+  if(isDebt(t)){const D=DEBT[t.t];title=D.ttl(t.cat);cls='debt';rows.push(['الشخص','👤 '+t.cat],[D.sign<0?'من حساب':'على حساب',accName(t.acc)]);const pb=personBal(t.cat);rows.push(['الحساب مع '+t.cat,pb>0?'ليك عنده '+fmtR(pb,r):pb<0?'عليك له '+fmtR(-pb,r):'خالصين ✓'])}
+  else if(t.t==='exp'){title='مصروف · '+t.cat;cls='neg';rows.push(['البند',catIcon(t.cat)+' '+t.cat],['اتصرف من',accName(t.acc)])}
+  else if(t.t==='inc'){title=r==='EG'?'إيداع':'راتب / دخل';cls='pos';rows.push(['نزل على',accName(t.acc)])}
+  else{title='تحويل';cls='trf';rows.push(['من',settings.nameA],['إلى',settings.nameB])}
   if(isGift(t)){const g=gm(t);if(g.who)rows.push(['الهدية لـ','🎁 '+g.who]);if(g.occ)rows.push(['المناسبة',g.occ])}
   rows.push(['الملاحظة',dNote(t)||'—']);
   if(t.by)rows.push(['سجّلها','👤 '+t.by]);
   {const [isv,icol]=txIco(t);$('dIc').innerHTML=isv;$('dIc').style.setProperty('--c',icol)}$('dIc').className='ic'+(isDebt(t)?' d':'');$('dTitle').textContent=title;$('dRep').classList.toggle('hide',isDebt(t));
   $('dAmt').className='amt '+cls;$('dAmt').innerHTML=fmtH(t.amt,r);
   $('dRows').innerHTML=rows.map(([k,v])=>`<div class="drow"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
-  openSheet('dSheet');
+  paintDNav();
 }
 $('dClose').onclick=()=>closeSheet('dSheet');
 $('dSheet').onclick=e=>{if(e.target.id==='dSheet')closeSheet('dSheet')};
@@ -1505,7 +1501,26 @@ function openDetailsFrom(el,t){
   const vt=document.startViewTransition(()=>{a.style.viewTransitionName='';b.style.viewTransitionName='';$('dIc').style.viewTransitionName='tic';$('dAmt').style.viewTransitionName='tamt';$('dSheet').classList.add('novt');openDetails(t)});
   vt.finished.finally(()=>{$('dIc').style.viewTransitionName='';$('dAmt').style.viewTransitionName='';$('dSheet').classList.remove('novt')});
 }
-document.addEventListener('click',e=>{const r=e.target.closest('.tx');if(!r)return;if(swMoved){swMoved=false;return}const t=findTx(r.dataset.id);if(t){snd('tap');openDetailsFrom(r,t)}});
+let dCtx=[];
+document.addEventListener('click',e=>{const r=e.target.closest('.tx');if(!r)return;if(swMoved){swMoved=false;return}const t=findTx(r.dataset.id);if(!t)return;
+  const box=r.parentElement.closest('#dayList,#aList,#rList,#gList,.pb')||r.parentElement;
+  dCtx=[...box.querySelectorAll('.tx')].map(x=>x.dataset.id).filter((v,i,a)=>a.indexOf(v)===i);
+  snd('tap');openDetailsFrom(r,t)});
+/* السحب يمين وشمال جوه التفاصيل */
+function paintDNav(){const i=dCtx.indexOf(dTx.id),n=dCtx.length;$('dNav').classList.toggle('hide',n<2||i<0);$('dPos').textContent=(i+1)+' من '+n;$('dPrev').disabled=i<=0;$('dNext').disabled=i>=n-1}
+function dGo(step){
+  const i=dCtx.indexOf(dTx.id),j=i+step;if(i<0||j<0||j>=dCtx.length){const c=$('dCard');c.style.transform='';return false}
+  const t=findTx(dCtx[j]);if(!t)return false;
+  const c=$('dCard');c.style.transform='';c.classList.remove('inL','inR');void c.offsetWidth;
+  fillDetails(t);c.classList.add(step>0?'inL':'inR');buzz(8);snd('tap');return true;
+}
+$('dNext').onclick=()=>dGo(1);$('dPrev').onclick=()=>dGo(-1);
+{let sx=0,sy=0,dx=0,lk=null;const c=$('dCard');
+  c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;lk=null},{passive:true});
+  c.addEventListener('touchmove',e=>{const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;if(lk===null){if(Math.abs(x)<8&&Math.abs(y)<8)return;lk=Math.abs(x)>Math.abs(y)?'x':'y'}
+    if(lk!=='x')return;dx=x;c.classList.add('drag');c.style.transform=`translateX(${dx*.6}px)`;c.style.opacity=String(1-Math.min(.5,Math.abs(dx)/400))},{passive:true});
+  c.addEventListener('touchend',()=>{c.classList.remove('drag');c.style.opacity='';if(lk==='x'&&Math.abs(dx)>60){if(!dGo(dx<0?1:-1))c.style.transform=''}else c.style.transform='';lk=null});
+}
 
 /* ===== تقرير PDF ومشاركة ===== */
 $('pdfBtn').onclick=()=>{
