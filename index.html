@@ -403,6 +403,20 @@ body.eg nav .navadd b{background:linear-gradient(135deg,#f97316,#c2410c);box-sha
 #dCard.drag{transition:none}
 #dCard.inL{animation:dinL .26s cubic-bezier(.2,.8,.2,1)}#dCard.inR{animation:dinR .26s cubic-bezier(.2,.8,.2,1)}
 @keyframes dinL{from{transform:translateX(-70px);opacity:0}}@keyframes dinR{from{transform:translateX(70px);opacity:0}}
+/* ===== v26: من راتب لراتب ===== */
+#repMode button{font-size:12.5px;padding:8px 4px}
+.cyc .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cyc .ch small{color:var(--mut);font-size:12.5px}
+.cyc .cbig{font-size:26px;font-weight:800;font-family:Outfit,Cairo,sans-serif}
+.cyc .cbar{height:14px;background:var(--bg);border-radius:8px;overflow:hidden;margin:10px 0 4px;position:relative}
+.cyc .cbar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#22c55e,#16a34a);transform-origin:right;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+.cyc .cbar i.w{background:linear-gradient(90deg,#f59e0b,#d97706)}.cyc .cbar i.x{background:linear-gradient(90deg,#f87171,#dc2626)}
+.cyc .cbar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.35}
+.cyc .cpct{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.cyc .cg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.cyc .cg div{background:var(--bg);border-radius:12px;padding:10px}
+.cyc .cg small{display:block;color:var(--mut);font-size:11.5px}.cyc .cg b{font-size:15px}
+.cyc .ctip{margin-top:10px;font-size:13px;line-height:1.7;background:color-mix(in srgb,var(--pri) 9%,transparent);border-radius:12px;padding:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -496,8 +510,9 @@ body.eg nav .navadd b{background:linear-gradient(135deg,#f97316,#c2410c);box-sha
 
   <!-- التقارير -->
   <section id="v-month" class="hide">
-    <div class="seg" id="repMode"><button data-m="month" class="on">📅 شهري</button><button data-m="range">🗓️ فترة مخصصة</button></div>
+    <div class="seg" id="repMode"><button data-m="month" class="on">📅 شهري</button><button data-m="cycle">💰 من راتب لراتب</button><button data-m="range">🗓️ فترة</button></div>
     <div class="mnav" id="mNav"><button id="mPrev">›</button><b id="mLbl"></b><button id="mNext">‹</button></div>
+    <div class="card hide cyc" id="cycCard"></div>
     <div class="card hide" id="rangeCard">
       <div class="row">
         <div><label style="margin-top:0">من</label><input type="date" id="rFrom"></div>
@@ -524,6 +539,7 @@ body.eg nav .navadd b{background:linear-gradient(135deg,#f97316,#c2410c);box-sha
         <button class="btn ghost" id="shareBtn">📤 مشاركة ملخص</button>
       </div>
     </div>
+    <div class="card hide chart" id="cycCmpCard"><h3 style="margin-bottom:8px">📊 مقارنة الرواتب</h3><div id="cycCmp"></div></div>
     <div class="card chart" id="chartCard">
       <div class="lockbar"><h3 style="margin:0;flex:1">📈 مقارنة الشهور</h3>
         <div class="seg sm" id="cRange"><button data-n="6" class="on">6 شهور</button><button data-n="12">سنة</button><button data-n="999">الكل</button></div></div>
@@ -717,7 +733,7 @@ body.eg nav .navadd b{background:linear-gradient(135deg,#f97316,#c2410c);box-sha
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn" class="hide">تراجع</button></div>
 
 <script>
-const APP_VER='v25';
+const APP_VER='v26';
 const CATS=[["أكل","🍽️"],["بقالة","🛒"],["بنزين","⛽"],["مواصلات","🚕"],["فواتير","🧾"],["بيت","🏠"],["صحة","💊"],["ملابس","👕"],["ترفيه","🎉"],["تحويل لأهلي","👨‍👩‍👧"],["اتصالات","📱"],["هدايا ومجاملات","🎁"],["أخرى","📦"]];
 const catIcon=c=>(CATS.find(x=>x[0]===c)||["","📦"])[1];
 const $=id=>document.getElementById(id);
@@ -908,12 +924,26 @@ const sortTx=a=>a.slice().sort((x,y)=>(y.d+y.id).localeCompare(x.d+x.id));
 
 /* ===== التقارير ===== */
 let repMode='month',rFrom='',rTo='';
+/* دورات الراتب: كل دخل كبير بيبدأ دورة لحد الدخل الكبير اللي بعده */
+let cycIdx=-1;
+const addDays=(d,n)=>{const x=new Date(d+'T00:00');x.setDate(x.getDate()+n);return iso(x)};
+const dDiff=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+function cycles(){
+  const inc=regTx().filter(t=>t.t==='inc').sort((a,b)=>a.d.localeCompare(b.d));if(!inc.length)return[];
+  const mx=Math.max(...inc.map(t=>t.amt)),big=inc.filter(t=>t.amt>=mx*.3);
+  const st=[];big.forEach(t=>{const l=st[st.length-1];if(!l||dDiff(l.from,t.d)>20)st.push({from:t.d,sal:t.amt});else if(t.amt>l.sal)l.sal=t.amt});
+  st.forEach((c,i)=>{c.to=i<st.length-1?addDays(st[i+1].from,-1):today();c.open=i===st.length-1});
+  return st;
+}
+function curCyc(){const c=cycles();if(!c.length)return null;if(cycIdx<0||cycIdx>=c.length)cycIdx=c.length-1;return c[cycIdx]}
 function repList(){
   if(repMode==='month')return (months[curMonth]||[]).filter(inRegion);
+  if(repMode==='cycle'){const c=curCyc();return c?regTx().filter(t=>t.d>=c.from&&t.d<=c.to):[]}
   return regTx().filter(t=>(!rFrom||t.d>=rFrom)&&(!rTo||t.d<=rTo));
 }
 function repLabel(){
   if(repMode==='month')return mLabel(curMonth);
+  if(repMode==='cycle'){const c=curCyc();if(!c)return '';const a=new Date(c.from+'T00:00'),b=new Date(c.to+'T00:00');return a.getDate()+' '+MONTHS[a.getMonth()]+' ← '+(c.open?'النهاردة':b.getDate()+' '+MONTHS[b.getMonth()])}
   return (rFrom?dLabel(rFrom):'البداية')+' ← '+(rTo?dLabel(rTo):'النهاردة');
 }
 
@@ -1072,10 +1102,12 @@ $('dFlt').onclick=e=>{const b=e.target.closest('button');if(!b)return;dFlt=b.dat
 
 /* ===== التقارير ===== */
 function renderMonth(){
-  const isM=repMode==='month';
-  $('mNav').classList.toggle('hide',!isM);$('rangeCard').classList.toggle('hide',isM);$('chartCard').classList.toggle('hide',!isM);
-  $('mLbl').textContent=mLabel(curMonth);
+  const isM=repMode==='month',isC=repMode==='cycle';
+  $('mNav').classList.toggle('hide',repMode==='range');$('rangeCard').classList.toggle('hide',repMode!=='range');$('chartCard').classList.toggle('hide',!isM);
+  $('cycCard').classList.toggle('hide',!isC);$('cycCmpCard').classList.toggle('hide',!isC);
+  $('mLbl').textContent=isC?(curCyc()?repLabel():'—'):mLabel(curMonth);
   $('rLbl2').textContent=isM?'':'('+repLabel()+')';
+  if(isC)renderCycle();
   const list=repList();const s=stats(list);
   countUp($('rTot'),s.exp,region);
   $('rnA').textContent='من '+settings.nameA;$('rnB').textContent='من '+settings.nameB;
@@ -1119,7 +1151,42 @@ function renderChart(){
   $('cCmp').innerHTML=h;
 }
 $('cSvg').onclick=e=>{const g=e.target.closest('.mrow');if(!g)return;curMonth=g.dataset.k;renderMonth();window.scrollTo({top:0,behavior:'smooth'})};
-$('repMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;repMode=b.dataset.m;
+
+/* ===== تقرير من راتب لراتب ===== */
+function renderCycle(){
+  const C=cycles(),c=curCyc();
+  if(!c){$('cycCard').innerHTML='<div class="empty">سجّل الراتب كـ <b>دخل</b> عشان يظهر التقرير ده</div>';$('cycCmp').innerHTML='';return}
+  const L=regTx().filter(t=>t.d>=c.from&&t.d<=c.to),s=stats(L);
+  const inc=s.inc||c.sal,spent=s.exp,left=inc-spent,pct=inc?spent/inc*100:0;
+  const days=dDiff(c.from,c.to)+1;
+  const lens=C.slice(0,-1).map((x,i)=>dDiff(x.from,C[i+1].from)).filter(x=>x>0);
+  const avgLen=lens.length?Math.round(lens.reduce((a,b)=>a+b,0)/lens.length):30;
+  const expEnd=addDays(c.from,avgLen),daysLeft=c.open?Math.max(0,dDiff(today(),expEnd)):0;
+  const timePct=c.open?Math.min(100,days/avgLen*100):100;
+  const cls=pct>100?'x':pct>timePct+10?'w':'';
+  const a=new Date(c.from+'T00:00');
+  let tip='';
+  if(c.open){
+    if(left<=0)tip=`⚠️ صرفت الراتب كله وزيادة ${fmt(-left)}، والراتب الجاي متوقع ${daysLeft?'بعد '+daysLeft+' يوم':'قريب'}.`;
+    else if(daysLeft>0)tip=`💡 عشان توصل للراتب الجاي (حوالي ${dLabel(expEnd)}) تقدر تصرف <b>${fmt(left/daysLeft)}</b> في اليوم.`;
+    else tip=`💡 الراتب الجاي متوقع قريب، وفاضلك <b>${fmt(left)}</b>.`;
+  }else tip=left>=0?`✅ الدورة دي خلصت وانت موفّر <b>${fmt(left)}</b> · ${Math.round(100-pct)}% من الدخل`:`⚠️ الدورة دي خلصت وصرفت أكتر من الدخل بـ <b>${fmt(-left)}</b>`;
+  $('cycCard').innerHTML=`<div class="ch"><small>💰 راتب ${a.getDate()} ${MONTHS[a.getMonth()]}${c.open?' (الحالي)':''}</small><small>${days} يوم${c.open?' من حوالي '+avgLen:''}</small></div>
+    <div class="ch" style="margin-top:4px"><div><small>صرفت</small><div class="cbig neg">${fmtH(spent)}</div></div><div style="text-align:left"><small>من دخل</small><div class="cbig pos">${fmtH(inc)}</div></div></div>
+    <div class="cbar"><i class="${cls}" style="width:${Math.min(100,pct)}%"></i>${c.open?`<b style="right:${timePct}%"></b>`:''}</div>
+    <div class="cpct"><span>${Math.round(pct)}% من الدخل</span>${c.open?`<span>الخط = ${Math.round(timePct)}% من الوقت</span>`:''}</div>
+    <div class="cg"><div><small>${left>=0?'فاضل':'زيادة'}</small><b class="${left>=0?'pos':'neg'}">${fmt(Math.abs(left))}</b></div><div><small>متوسط الصرف في اليوم</small><b>${fmt(spent/days)}</b></div>
+    ${c.open?`<div><small>الراتب الجاي متوقع</small><b>${dLabel(expEnd)}</b></div><div><small>فاضل</small><b>${daysLeft} يوم</b></div>`:''}</div>
+    <div class="ctip">${tip}</div>`;
+  const mx=Math.max(1,...C.map(x=>Math.max(x.sal,stats(regTx().filter(t=>t.d>=x.from&&t.d<=x.to)).exp)));
+  $('cycCmp').innerHTML=C.slice().reverse().slice(0,8).map(x=>{const st=stats(regTx().filter(t=>t.d>=x.from&&t.d<=x.to)),inn=st.inc||x.sal,net=inn-st.exp,d=new Date(x.from+'T00:00');
+    return `<div class="mrow ${x===c?'on':''}" data-i="${C.indexOf(x)}"><div class="mh"><b>راتب ${d.getDate()} ${MONTHS[d.getMonth()]}${x.open?' · الحالي':''}</b><span class="net ${net>=0?'pos':'neg'}">${net>=0?'فاضل ':'زيادة '}${fmt(Math.abs(net))}</span></div>
+      <div class="hb"><div class="tr"><i class="e" style="width:${st.exp/mx*100}%"></i></div><em class="neg">${fmt(st.exp)}</em></div>
+      <div class="hb"><div class="tr"><i class="n" style="width:${inn/mx*100}%"></i></div><em class="pos">${fmt(inn)}</em></div></div>`}).join('');
+}
+$('cycCmp').onclick=e=>{const r=e.target.closest('.mrow');if(!r)return;cycIdx=+r.dataset.i;buzz(8);renderMonth();window.scrollTo({top:0,behavior:'smooth'})};
+
+$('repMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;repMode=b.dataset.m;if(repMode==='cycle')cycIdx=-1;
   document.querySelectorAll('#repMode button').forEach(x=>x.classList.toggle('on',x===b));
   if(repMode==='range'&&!rFrom&&!rTo){setQuick('h1')}else renderMonth()};
 function setQuick(q){
@@ -1134,7 +1201,8 @@ function setQuick(q){
 $('rQuick').onclick=e=>{const b=e.target.closest('button');if(b)setQuick(b.dataset.q)};
 $('rFrom').onchange=()=>{rFrom=$('rFrom').value;renderMonth()};
 $('rTo').onchange=()=>{rTo=$('rTo').value;renderMonth()};
-function shiftMonth(n){const [y,m]=curMonth.split('-').map(Number);const d=new Date(y,m-1+n,1);curMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderMonth()}
+function shiftMonth(n){if(repMode==='cycle'){const c=cycles();const i=(cycIdx<0?c.length-1:cycIdx)+n;if(i>=0&&i<c.length){cycIdx=i;buzz(8);renderMonth()}return}
+const [y,m]=curMonth.split('-').map(Number);const d=new Date(y,m-1+n,1);curMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderMonth()}
 $('mPrev').onclick=()=>shiftMonth(-1);$('mNext').onclick=()=>shiftMonth(1);
 $('search').oninput=renderMonth;
 

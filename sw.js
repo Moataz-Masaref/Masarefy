@@ -1,5 +1,5 @@
-// مصاريفي v25 — أحدث نسخة من النت (بحد أقصى 3 ثواني) وإلا من النسخة المحفوظة، والخطوط محفوظة للأوفلاين
-const C='masarefy-v25';
+// مصاريفي v26 — أحدث نسخة من النت (بحد أقصى 3 ثواني) وإلا من النسخة المحفوظة، والخطوط محفوظة للأوفلاين
+const C='masarefy-v26';
 const F=['./','./index.html','./manifest.json','./icon-any-192.png','./icon-any-512.png','./icon-mask-192.png','./icon-mask-512.png'];
 const FONT=/fonts\.(googleapis|gstatic)\.com$/;
 self.addEventListener('install',e=>{
