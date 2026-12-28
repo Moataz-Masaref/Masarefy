@@ -563,6 +563,65 @@ body.eg .dchips button.on{color:#c2410c}
 .credit{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 6px;color:var(--mut);font-size:12.5px}
 .credit img{width:34px;height:34px;object-fit:contain;border-radius:8px;background:#fff;padding:2px}
 .credit b{color:var(--ink);display:block;font-size:13.5px}
+/* ===== v31: أحجام متناسقة + شاشة إضافة في صفحة واحدة ===== */
+.card{border-radius:18px;padding:13px}
+.hero{padding:14px 15px;border-radius:20px}
+.hero .muted{font-size:12.5px}
+.hero .big,[data-theme=gold] .hero .big{font-size:30px;margin:0}
+.hero #mSub{font-size:11.5px}
+.hero .spk{width:96px;height:34px;top:14px}
+.hpills{gap:6px;margin-top:10px}
+.hpills div{border-radius:12px;padding:6px 8px}
+.hpills small{font-size:10.5px}.hpills b{font-size:14px}
+.qa{gap:8px;margin-bottom:12px}
+.qa button{border-radius:16px;padding:8px 2px 7px;font-size:11.5px}
+.qa i{width:32px;height:32px;border-radius:10px;margin-bottom:3px}
+.qa i svg.i{font-size:17px}
+.ringc{gap:12px}
+.ringc svg{width:54px;height:54px}
+.ringc .t small{font-size:11.5px}.ringc .t b{font-size:17px}.ringc .t p{font-size:11.5px;margin:0}
+.cardh{margin-bottom:8px}.cardh h3{font-size:14px}
+.tcats{gap:6px}
+.tcats button{border-radius:12px;padding:8px}
+.tcats button span{font-size:11.5px}.tcats button span svg.i{font-size:13px}
+.tcats button b{font-size:14px;margin-top:1px}
+.tcats .br{height:4px;margin-top:5px}
+/* أيقونات البنود: دايمًا في نص المربع */
+.cats button span,.cats button.on span{display:grid!important;place-items:center;line-height:0}
+.cats button span svg.i{display:block;width:1em;height:1em;margin:0}
+/* شاشة الإضافة: الأرقام والحفظ ثابتين تحت */
+#sheet .in.form{display:flex;flex-direction:column;max-height:calc(100dvh - 8px);overflow:hidden;border-radius:22px 22px 0 0}
+.ftop{flex:none;padding:8px 12px 10px;border-radius:22px 22px 0 0}
+.ftop .fhead{margin-bottom:2px}
+.ftop .fhead .x{width:30px;height:30px;font-size:14px}
+.ftop .seg button{padding:5px;font-size:12.5px}
+.ftop .amtd{padding:2px 0 4px}
+.ftop .amtd b{font-size:44px;line-height:1.05}
+.ftop .amtd small{font-size:15px}
+.ftop .chips{margin-bottom:6px}
+.ftop .chips button{padding:5px 4px;font-size:12px}
+.ftop .chips .def{display:none}
+.ftop .persn input{padding:7px 10px;font-size:14px;margin-bottom:6px}
+.dchips{margin-top:0;gap:5px}
+.dchips button{padding:4px 12px;font-size:12px}
+.fbody{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 12px 0}
+.fscroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0 -12px;padding:6px 12px 0}
+#fCats{gap:6px 4px;margin-bottom:6px}
+#fCats button{font-size:10.5px;line-height:1.25;padding:0}
+#fCats button span{width:38px;height:36px;border-radius:12px;margin:0 auto 2px}
+#fCats button span svg.i{font-size:18px}
+#fCats .catmore span{font-size:16px;line-height:0}
+#fCats button.on span{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--c)}
+.fbody .dn{display:flex;gap:6px;margin-bottom:6px}
+.fbody .dn input{padding:8px 10px;font-size:14px;margin:0;min-width:0}
+.fbody .dn #fNote{flex:1}
+#fGiftWrap{margin-bottom:6px}
+#fKp{flex:none;gap:6px;margin-top:4px}
+#fKp button{height:44px;border-radius:13px;font-size:21px}
+.fsv{flex:none;margin-top:8px}
+.fsv .btn{padding:12px;border-radius:15px;font-size:15px}
+.fsv #fSave2{font-size:13px}
+@media (max-height:700px){.ftop .amtd b{font-size:38px}#fKp button{height:40px}#fCats button span{width:34px;height:32px}}
 </style>
 </head>
 <body>
@@ -879,7 +938,7 @@ body.eg .dchips button.on{color:#c2410c}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn" class="hide">تراجع</button></div>
 
 <script>
-const APP_VER='v30';
+const APP_VER='v31';
 const CATS=[["أكل","🍽️"],["بقالة","🛒"],["خضار وفاكهة","🥕"],["جزارة","🥩"],["بنزين","⛽"],["مواصلات","🚕"],["فواتير","🧾"],["بيت","🏠"],["مستشفى","🏥"],["علاج","💊"],["ملابس","👕"],["ترفيه","🎉"],["تحويل لأهلي","👨‍👩‍👧"],["اتصالات","📱"],["هدايا ومجاملات","🎁"],["عطارة","🌿"],["مخبز","🥖"],["مصروفات الشركة","🏢"],["أخرى","📦"]];
 const catIcon=c=>(CATS.find(x=>x[0]===c)||["","📦"])[1];
 const $=id=>document.getElementById(id);
@@ -1973,6 +2032,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
   const body=document.createElement('div');body.className='fbody';
   while(f.firstChild)body.appendChild(f.firstChild);
   f.appendChild(top);f.appendChild(body);
+  {const sc=document.createElement('div');sc.className='fscroll';body.insertBefore(sc,$('fCats'));['#fCats','#fGiftWrap','.fbody .dn'].forEach(q=>{const el=document.querySelector(q);if(el)sc.appendChild(el)})}
   $('fKp').innerHTML='<button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button data-k=".">.</button><button>0</button><button class="del" data-k="del">⌫</button>';
   $('fSave').insertAdjacentHTML('beforebegin','<div class="fsv" id="fsv"></div>');
   $('fsv').appendChild($('fSave'));$('fsv').insertAdjacentHTML('afterbegin','<button class="btn" id="fSave2">حفظ وإضافة تاني</button>');
@@ -2037,7 +2097,7 @@ function v30Home(){
   const pct=avg>0?tdv/avg:0,C=2*Math.PI*30,col=pct>1.15?'var(--red)':'var(--pri)';
   const diff=Math.round(avg-tdv);
   const msg=!ms.exp?'<p>لسه مفيش مصاريف الشهر ده</p>':!tdv?'<p class="ok">لسه ما صرفتش حاجة النهارده 👌</p>':diff>=0?`<p class="ok">أقل من متوسطك بـ ${fmt(diff)} 👏</p>`:`<p class="hi">أعلى من متوسطك بـ ${fmt(-diff)}</p>`;
-  $('ringCard').innerHTML=`<div class="ringc"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="30" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="38" cy="38" r="30" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.min(1,pct))).toFixed(1)}" transform="rotate(-90 38 38)" style="transition:stroke-dashoffset .8s"/><text x="38" y="43" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)" font-family="Outfit,Cairo,sans-serif">${avg>0?Math.round(pct*100)+'%':'—'}</text></svg><div class="t"><small>صرف النهارده من متوسطك اليومي</small><b>${fmt(tdv)}</b>${msg}</div></div>`;
+  $('ringCard').innerHTML=`<div class="ringc"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="30" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="38" cy="38" r="30" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.min(1,pct))).toFixed(1)}" transform="rotate(-90 38 38)" style="transition:stroke-dashoffset .8s"/><text x="38" y="43" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)" font-family="Outfit,Cairo,sans-serif">${avg>0?Math.round(pct*100)+'%':'—'}</text></svg><div class="t"><small>صرف النهارده من متوسطك اليومي</small><b>${fmt(tdv)}</b>${msg}</div></div>`;
   // أكتر البنود
   const cs=Object.entries(ms.cats).sort((a,b)=>b[1]-a[1]).slice(0,3);
   $('topCard').classList.toggle('hide',!cs.length);
