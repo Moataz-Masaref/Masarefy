@@ -755,8 +755,8 @@ header .upd{order:4;width:100%}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn" class="hide">تراجع</button></div>
 
 <script>
-const APP_VER='v27';
-const CATS=[["أكل","🍽️"],["بقالة","🛒"],["بنزين","⛽"],["مواصلات","🚕"],["فواتير","🧾"],["بيت","🏠"],["صحة","💊"],["ملابس","👕"],["ترفيه","🎉"],["تحويل لأهلي","👨‍👩‍👧"],["اتصالات","📱"],["هدايا ومجاملات","🎁"],["عطارة","🌿"],["مخبز","🥖"],["مصروفات الشركة","🏢"],["أخرى","📦"]];
+const APP_VER='v28';
+const CATS=[["أكل","🍽️"],["بقالة","🛒"],["خضار وفاكهة","🥕"],["جزارة","🥩"],["بنزين","⛽"],["مواصلات","🚕"],["فواتير","🧾"],["بيت","🏠"],["مستشفى","🏥"],["علاج","💊"],["ملابس","👕"],["ترفيه","🎉"],["تحويل لأهلي","👨‍👩‍👧"],["اتصالات","📱"],["هدايا ومجاملات","🎁"],["عطارة","🌿"],["مخبز","🥖"],["مصروفات الشركة","🏢"],["أخرى","📦"]];
 const catIcon=c=>(CATS.find(x=>x[0]===c)||["","📦"])[1];
 const $=id=>document.getElementById(id);
 const CUR={SA:'ر.س',EG:'ج.م'};
@@ -812,6 +812,9 @@ car:'<circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 17
 receipt:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
 house:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><rect x="9" y="13" width="6" height="7" rx="1"/>',
 pill:'<path d="M10.5 20.5a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>',
+hospital:'<path d="M4 21V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v16"/><path d="M2 21h20M12 7v6M9 10h6M10 21v-4h4v4"/>',
+carrot:'<path d="M7.5 21C5 21 3 19 3 16.5 3 13 10 6.5 12.5 5l6.5 6.5C17.5 14 11 21 7.5 21z"/><path d="M15 6.5c.3-2 1.6-3.4 3.8-3.8M17.5 9c2-.3 3.4-1.6 3.8-3.8M8 15l2 2M10.5 11.5l1.5 1.5"/>',
+meat:'<path d="M14.5 3.5c3.5-.5 6.5 2.5 6 6-.4 3.2-3.4 5-6.5 6.5L9 18.5 5.5 15 8 10c1.5-3.1 3.3-6.1 6.5-6.5z"/><path d="M9 18.5 6.5 21a2 2 0 0 1-3-3L5.5 15"/><circle cx="14.5" cy="9.5" r="2"/>',
 shirt:'<path d="M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a1 1 0 0 0-.5 1.2l1 3a1 1 0 0 0 1.2.6L7 11v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l1.7.4a1 1 0 0 0 1.2-.6l1-3a1 1 0 0 0-.5-1.2z"/>',
 spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/>',
 family:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -834,7 +837,7 @@ coin:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a1.5 1.5 0 0 1 0 3
 bank:'<path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>'
 };
 const ico=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]||IC.box}</svg>`;
-const CATI={"أكل":["utensils","#f97316"],"بقالة":["cart","#22c55e"],"بنزين":["fuel","#ef4444"],"مواصلات":["car","#eab308"],"فواتير":["receipt","#3b82f6"],"بيت":["house","#8b5cf6"],"صحة":["pill","#ec4899"],"ملابس":["shirt","#06b6d4"],"ترفيه":["spark","#f43f5e"],"تحويل لأهلي":["family","#14b8a6"],"اتصالات":["phone","#6366f1"],"هدايا ومجاملات":["gift","#db2777"],"عطارة":["leaf","#65a30d"],"مخبز":["bread","#b45309"],"مصروفات الشركة":["building","#0e7490"],"أخرى":["box","#64748b"]};
+const CATI={"أكل":["utensils","#f97316"],"بقالة":["cart","#22c55e"],"بنزين":["fuel","#ef4444"],"مواصلات":["car","#eab308"],"فواتير":["receipt","#3b82f6"],"بيت":["house","#8b5cf6"],"صحة":["pill","#ec4899"],"مستشفى":["hospital","#e11d48"],"علاج":["pill","#db2777"],"خضار وفاكهة":["carrot","#16a34a"],"جزارة":["meat","#b91c1c"],"ملابس":["shirt","#06b6d4"],"ترفيه":["spark","#f43f5e"],"تحويل لأهلي":["family","#14b8a6"],"اتصالات":["phone","#6366f1"],"هدايا ومجاملات":["gift","#db2777"],"عطارة":["leaf","#65a30d"],"مخبز":["bread","#b45309"],"مصروفات الشركة":["building","#0e7490"],"أخرى":["box","#64748b"]};
 const catC=c=>(CATI[c]||CATI["أخرى"])[1];
 const catSvg=c=>ico((CATI[c]||CATI["أخرى"])[0]);
 function txIco(t){if(isDebt(t))return [ico(t.t),'var(--pur)'];if(t.t==='exp')return [catSvg(t.cat),catC(t.cat)];if(t.t==='inc')return [ico('cash'),'#16a34a'];return [ico('swap'),'#2563eb']}
@@ -1483,7 +1486,7 @@ $('rTabs').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.r===r
 
 /* ===== الإضافة والتعديل ===== */
 let fOcc='',fType='exp',fCat='أكل',fAcc='B',fAmt='',editing=null,fRegion='SA',fMode='n';
-$('fCats').innerHTML=CATS.map(([c,i])=>`<button data-c="${c}" style="--c:${catC(c)}"><span>${catSvg(c)}</span>${c===GCAT?'هدايا':c===CCAT?'الشركة':c}</button>`).join('');
+$('fCats').innerHTML=CATS.map(([c,i])=>`<button data-c="${c}" style="--c:${catC(c)}"><span>${catSvg(c)}</span>${c===GCAT?'هدايا':c===CCAT?'الشركة':c==='خضار وفاكهة'?'خضار/فاكهة':c}</button>`).join('');
 $('fCats').onclick=e=>{const b=e.target.closest('button');if(!b)return;fCat=b.dataset.c;buzz(5);paintForm()};
 $('tSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;fType=b.dataset.t;if(fType==='inc')fAcc='A';else if(fType==='exp'&&!editing)fAcc=cfg.defAcc||'B';paintForm()};
 $('fOcc').onclick=e=>{const b=e.target.closest('button');if(!b)return;fOcc=fOcc===b.dataset.o?'':b.dataset.o;buzz(5);paintForm()};
