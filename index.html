@@ -357,6 +357,11 @@ header h1 svg.i{font-size:22px;vertical-align:-.2em;margin-left:4px}
 .tgl input{width:auto;transform:scale(1.3)}
 .zban{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#065f46,#10b981);color:#fff;border-radius:14px;padding:12px;margin-bottom:12px;font-size:13.5px;font-weight:700;cursor:pointer;animation:vin .4s both}
 .zban b{font-size:20px}
+/* v29: تذكير آخر اليوم */
+.rban{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#312e81,#6366f1);color:#fff;border-radius:16px;padding:12px;margin-bottom:12px;font-size:13.5px;font-weight:700;animation:vin .4s both;box-shadow:0 10px 24px -12px rgba(49,46,129,.6)}
+.rban.hide{display:none}.rban>b{font-size:22px}.rban span{flex:1;line-height:1.5}.rban small{display:block;font-weight:500;opacity:.85;font-size:12px}
+.rban button{border:0;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.rban .go{background:#fff;color:#312e81}.rban .no{background:rgba(255,255,255,.16);color:#fff}
 .asheet .in{max-height:90vh;overflow:auto}
 .note2{font-size:11.5px;color:var(--mut);line-height:1.7;margin-top:8px}
 /* ===== v21: الهدايا ===== */
@@ -454,6 +459,7 @@ header .upd{order:4;width:100%}
   <!-- الرئيسية -->
   <section id="v-home">
     <div class="zban hide" id="zBan"></div>
+    <div class="rban hide" id="rBan"></div>
     <div class="bankwrap"><div class="bank" id="bank"></div></div>
     <div class="bkfoot" id="bkFoot"></div>
     <div class="card">
@@ -755,7 +761,7 @@ header .upd{order:4;width:100%}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn" class="hide">تراجع</button></div>
 
 <script>
-const APP_VER='v28';
+const APP_VER='v29';
 const CATS=[["أكل","🍽️"],["بقالة","🛒"],["خضار وفاكهة","🥕"],["جزارة","🥩"],["بنزين","⛽"],["مواصلات","🚕"],["فواتير","🧾"],["بيت","🏠"],["مستشفى","🏥"],["علاج","💊"],["ملابس","👕"],["ترفيه","🎉"],["تحويل لأهلي","👨‍👩‍👧"],["اتصالات","📱"],["هدايا ومجاملات","🎁"],["عطارة","🌿"],["مخبز","🥖"],["مصروفات الشركة","🏢"],["أخرى","📦"]];
 const catIcon=c=>(CATS.find(x=>x[0]===c)||["","📦"])[1];
 const $=id=>document.getElementById(id);
@@ -1023,7 +1029,7 @@ function renderAll(){
   $('todaySp').textContent='☀️ صرفت النهاردة: '+fmt(td);
   renderTab();setStatus();
 }
-function renderTab(){if(curTab==='more'){renderMore();return}if(curTab==='gift')renderGifts();else if(curTab==='assets')renderAssets();else if(curTab==='home'){renderDays();zBanner()}else if(curTab==='debt')renderDebts();else if(curTab==='all')renderAll2();else if(curTab==='month')renderMonth()}
+function renderTab(){if(curTab==='more'){renderMore();return}if(curTab==='gift')renderGifts();else if(curTab==='assets')renderAssets();else if(curTab==='home'){renderDays();zBanner();rBanner()}else if(curTab==='debt')renderDebts();else if(curTab==='all')renderAll2();else if(curTab==='month')renderMonth()}
 $('bkFoot').onclick=e=>{
   if(!e.target.closest('#eyeBtn'))return;
   cfg.hideBal=!cfg.hideBal;lsSave();buzz(8);snd('tap');
@@ -1373,6 +1379,18 @@ function renderZakat(T){
     $('zDue').innerHTML=`<span style="font-size:24px">🗓️</span><div style="flex:1">موعد الزكاة الجاية: <b style="font-size:14px">${dLabel(iso(due))}</b><br><span class="muted">${HIJ(due)}</span></div><div style="text-align:center"><b>${days<0?'متأخرة':days}</b><br><small class="muted">${days<0?Math.abs(days)+' يوم':'يوم'}</small></div>`}
   else $('zDue').innerHTML='<span style="font-size:24px">🗓️</span><div>حدد تاريخ آخر زكاة دفعتها، أو دوس "دفعت الزكاة النهاردة"، وأنا هفكرك بعد سنة هجرية.</div>';
 }
+/* v29: لو الساعة عدّت 8 بالليل ومفيش ولا عملية النهارده → تذكير صغير في الرئيسية */
+function rBanner(){
+  const el=$('rBan');let dis='';try{dis=localStorage.getItem('masarefy_rem_'+region)||''}catch(e){}
+  const t=today(),late=new Date().getHours()>=20,has=regTx().some(x=>x.d===t);
+  if(!late||has||dis===t){el.classList.add('hide');return}
+  el.classList.remove('hide');
+  el.innerHTML=`<b>🌙</b><span>سجّلت مصاريف النهارده؟<small>لسه مفيش ولا عملية متسجلة النهارده</small></span><button class="go" data-r="go">➕ سجّل</button><button class="no" data-r="no">مصرفتش</button>`;
+}
+$('rBan').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.r==='go'){$('fab').onclick();return}
+  try{localStorage.setItem('masarefy_rem_'+region,today())}catch(e){}buzz(8);$('rBan').classList.add('hide');toast('تمام، هفكّرك بكرة 🌙')};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&curTab==='home')rBanner()});
 function zBanner(){
   const due=zakatDue();if(!due){$('zBan').classList.add('hide');return}
   const days=Math.ceil((due-new Date(today()+'T00:00'))/864e5);
